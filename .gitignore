@@ -1,0 +1,14 @@
+# Course PDFs (too large for code repo)
+DSA/
+
+# Compiled C++ binaries & build artifacts
+*.exe
+*.o
+*.out
+*.obj
+
+# IDE / OS files
+.vscode/
+.vs/
+Thumbs.db
+.DS_Store
