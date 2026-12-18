@@ -264,12 +264,12 @@ int ApplicantRegistry::getCount() const {
 
 void ApplicantRegistry::printSingleApplicant(const Applicant& a, int pos) const {
     cout << std::fixed << std::setprecision(2)
-         << "[" << pos << "] ID=" << a.applicantID
-         << " | " << a.fullName
-         << " | " << a.email
-         << " | GPA=" << a.gpa
-         << " | Exp=" << a.yearsExperience << "y"
-         << " | Active=" << (a.isActive ? "Yes" : "No") << "\n";
+         << a.applicantID
+         << setw(16) << a.fullName
+         << setw(30) << a.email
+         << setw(20)<< a.gpa
+         << setw(10) << a.yearsExperience << "y"
+         << setw(10)<< (a.isActive ? "Yes" : "No") << "\n";
 }
 
 void ApplicantRegistry::displayAllForward() const {
@@ -278,6 +278,7 @@ void ApplicantRegistry::displayAllForward() const {
         return;
     }
     cout << " Applicants (Forward, count=" << count << ") \n";
+        cout<<"ID"<<setw(16)<<"Name"<<setw(30)<<"Email"<<setw(20)<<"GPA"<<setw(10)<<"Year of Experience"<<setw(10)<<"IsActive"<<endl;
     ApplicantNode* curr = head;
     int pos = 1;
     while (curr != nullptr) {
