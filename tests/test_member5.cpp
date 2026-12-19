@@ -71,4 +71,27 @@ int main() {
     for (int i = 0; i < 10; ++i) data[i].qualificationScore = i;
     selectionSortByScore(p, 10, m);
     assert(m.swaps <= 9);
+
+    reset(data, p, scores, m);
+    insertionSortByScore(p, 10, m);
+    assert(m.comparisons > 0);
+    checkOrder(p, expected, false);
+    insertionSortByScore(nullptr, 0, m);
+    insertionSortByScore(p, -1, m);
+    insertionSortByScore(p, 1, m);
+
+    reset(data, p, scores, m);
+    binaryInsertionSortByScore(p, 10, m);
+    assert(m.comparisons > 0);
+    checkOrder(p, expected, false);
+    binaryInsertionSortByScore(nullptr, 0, m);
+    binaryInsertionSortByScore(p, -1, m);
+    binaryInsertionSortByScore(p, 1, m);
+    reset(data, p, scores, m);
+    const Applicant* view[10];
+    pointerSortApplicants(data, view, 10, m);
+    for (int i = 0; i < 10; ++i) {
+        assert(view[i]->qualificationScore == expected[i]);
+        assert(data[i].qualificationScore == scores[i] && data[i].applicantID == 10-i);
+    }
 }
