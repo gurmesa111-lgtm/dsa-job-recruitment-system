@@ -262,7 +262,7 @@ int ApplicantRegistry::getCount() const {
     return count;
 }
 
-void ApplicantRegistry::printSingleApplicant(const Applicant& a, int pos) const {
+void ApplicantRegistry::printSingleApplicant(const Applicant& a, int /*pos*/) const {
     cout << std::fixed << std::setprecision(2)
          << a.applicantID
          << setw(16) << a.fullName

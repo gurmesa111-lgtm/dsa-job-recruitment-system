@@ -1,5 +1,5 @@
 #include <iostream>
-#include "../include/models.h"
+#include "models.h"
 
 int main() {
     std::cout << "Job Recruitment and Applicant Management System (SWEG 3103)\n";
