@@ -141,3 +141,97 @@ void mergeSortStable(Applicant* list[], int left, int right, SortMetrics& metric
     sortHalves(list, left, right, temp, metrics);
     delete[] temp;
 }
+
+static void exchangePointers(Applicant* list[], int a, int b, SortMetrics& metrics)
+{
+    Applicant* temp = list[a];
+    list[a] = list[b];
+    list[b] = temp;
+    metrics.swaps++;
+}
+
+// Move the parent down until the Max Heap property is restored.
+static void heapifyMax(Applicant* list[], int size, int parent, SortMetrics& metrics)
+{
+    while (parent < size / 2) {
+        int left = 2 * parent + 1;
+        int right = left + 1;
+        int largest = parent;
+
+        if (hasHigherScore(list[left], list[largest], metrics)) {
+            largest = left;
+        }
+        if (right < size && hasHigherScore(list[right], list[largest], metrics)) {
+            largest = right;
+        }
+        if (largest == parent) {
+            break;
+        }
+        exchangePointers(list, parent, largest, metrics);
+        parent = largest;
+    }
+}
+
+static void buildHeapMax(Applicant* list[], int n, SortMetrics& metrics)
+{
+    // Start at the last parent and finish at the root.
+    for (int i = n / 2 - 1; i >= 0; i--) {
+        heapifyMax(list, n, i, metrics);
+    }
+}
+
+void heapSortMax(Applicant* list[], int n, SortMetrics& metrics)
+{
+    if (list == nullptr || n < 2) {
+        return;
+    }
+    buildHeapMax(list, n, metrics);
+    // Place the largest remaining element at the end of the heap.
+    for (int end = n - 1; end > 0; end--) {
+        exchangePointers(list, 0, end, metrics);
+        heapifyMax(list, end, 0, metrics);
+    }
+}
+
+// Move the parent down until the Min Heap property is restored.
+static void heapifyMin(Applicant* list[], int size, int parent, SortMetrics& metrics)
+{
+    while (parent < size / 2) {
+        int left = 2 * parent + 1;
+        int right = left + 1;
+        int smallest = parent;
+
+        if (hasHigherScore(list[smallest], list[left], metrics)) {
+            smallest = left;
+        }
+        if (right < size && hasHigherScore(list[smallest], list[right], metrics)) {
+            smallest = right;
+        }
+        if (smallest == parent) {
+            break;
+        }
+        exchangePointers(list, parent, smallest, metrics);
+        parent = smallest;
+    }
+}
+
+static void buildHeapMin(Applicant* list[], int n, SortMetrics& metrics)
+{
+    // Start at the last parent and finish at the root.
+    for (int i = n / 2 - 1; i >= 0; i--) {
+        heapifyMin(list, n, i, metrics);
+    }
+}
+
+void heapSortMin(Applicant* list[], int n, SortMetrics& metrics)
+{
+    if (list == nullptr || n < 2) {
+        return;
+    }
+    buildHeapMin(list, n, metrics);
+    // Place the smallest remaining element at the end of the heap.
+    for (int end = n - 1; end > 0; end--) {
+        exchangePointers(list, 0, end, metrics);
+        heapifyMin(list, end, 0, metrics);
+    }
+}

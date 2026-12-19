@@ -130,4 +130,26 @@ int main() {
     mergeSortStable(nullptr, 0, 1, m);
     mergeSortStable(p, 0, -1, m);
     mergeSortStable(p, 0, 0, m);
+
+    reset(data, p, scores, m);
+    heapSortMax(p, 10, m);
+    checkOrder(p, expected, true);
+    assert(m.comparisons > 0 && m.swaps > 0);
+    heapSortMax(nullptr, 3, m);
+    heapSortMax(p, 0, m);
+    heapSortMax(p, 1, m);
+
+    reset(data, p, scores, m);
+    heapSortMin(p, 10, m);
+    checkOrder(p, expected, false);
+    assert(m.comparisons > 0 && m.swaps > 0);
+    heapSortMin(nullptr, 3, m);
+    heapSortMin(p, 0, m);
+    heapSortMin(p, 1, m);
+
+    Applicant* mixed[] = {&data[0], nullptr, &data[2]};
+    heapSortMax(mixed, 3, m);
+    assert(mixed[0] == nullptr && mixed[1] == &data[0] && mixed[2] == &data[2]);
+    heapSortMin(mixed, 3, m);
+    assert(mixed[0] == &data[2] && mixed[1] == &data[0] && mixed[2] == nullptr);
 }
