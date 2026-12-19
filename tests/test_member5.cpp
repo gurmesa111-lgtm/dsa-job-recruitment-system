@@ -94,4 +94,25 @@ int main() {
         assert(view[i]->qualificationScore == expected[i]);
         assert(data[i].qualificationScore == scores[i] && data[i].applicantID == 10-i);
     }
+
+    // Commit 5: start each algorithm with the same unsorted scores.
+    reset(data, p, scores, m);
+    shellSortByScore(p, 10, m);
+    checkOrder(p, expected, false);
+    assert(m.comparisons > 0);
+
+    reset(data, p, scores, m);
+    quickSortByScore(p, 0, 9, m);
+    checkOrder(p, expected, false);
+    assert(m.comparisons > 0);
+
+    shellSortByScore(nullptr, 0, m);
+    quickSortByScore(nullptr, 0, -1, m);
+    Applicant* missing[] = {nullptr, &data[0], nullptr};
+    shellSortByScore(missing, 3, m);
+    assert(missing[0] == &data[0]);
+    missing[0] = nullptr;
+    missing[2] = &data[0];
+    quickSortByScore(missing, 0, 2, m);
+    assert(missing[0] == &data[0]);
 }
