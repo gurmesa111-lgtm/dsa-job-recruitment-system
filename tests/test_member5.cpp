@@ -178,4 +178,31 @@ int main() {
         engine.rankForVacancy(group,3,job,choice,m);
         assert(group[0] == &candidate && candidate.qualificationScore == 95 && !group[2]);
     }
+
+    // Reverse IDs, then already sorted IDs. Records must not change.
+    reset(data, p, scores, m);
+    for (int pass = 0; pass < 2; pass++) {
+        quickSortByID(p, 0, 9);
+        for (int i = 0; i < 10; i++) {
+            assert(p[i] == &data[9 - i]);
+            assert(data[i].applicantID == 10 - i);
+            assert(data[i].qualificationScore == scores[i]);
+        }
+    }
+
+    Applicant* section[] = {p[9], p[5], nullptr, p[1], p[0]};
+    quickSortByID(section, 1, 3);
+    assert(section[0] == p[9] && section[4] == p[0]);
+    assert(section[1] == p[1] && section[2] == p[5] && !section[3]);
+
+    Applicant duplicate = *p[1];
+    Applicant* ties[] = {p[1], &duplicate, p[0]};
+    quickSortByID(ties, 0, 2);
+    assert(ties[0] == p[0]);
+    assert(ties[1]->applicantID == 2 && ties[2]->applicantID == 2);
+    assert(ties[1] != ties[2]);
+    quickSortByID(nullptr, 0, 1);
+    quickSortByID(p, 0, -1);
+    quickSortByID(p, 0, 0);
+    assert(p[0] == &data[9]);
 }

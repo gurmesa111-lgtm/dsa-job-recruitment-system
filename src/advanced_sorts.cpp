@@ -266,3 +266,48 @@ void RankingEngine::displayTopKApplicants(Applicant* applicants[], int n, int k)
     }
     delete[] heap;
 }
+
+// Keep missing applicants after all valid IDs.
+static bool hasLowerID(const Applicant* first, const Applicant* second)
+{
+    if (first == nullptr) {
+        return false;
+    }
+    if (second == nullptr) {
+        return true;
+    }
+    return first->applicantID < second->applicantID;
+}
+
+// Member 4 searches ascending IDs. Both bounds are inclusive.
+// Average O(n log n), worst O(n^2). Only pointers change positions.
+void quickSortByID(Applicant* list[], int low, int high)
+{
+    if (list == nullptr || low < 0 || low >= high) {
+        return;
+    }
+
+    int left = low;
+    int right = high;
+    Applicant* pivot = list[low + (high - low) / 2];
+
+    while (left <= right) {
+        while (left <= right && hasLowerID(list[left], pivot)) {
+            left++;
+        }
+        while (left <= right && hasLowerID(pivot, list[right])) {
+            right--;
+        }
+        if (left <= right) {
+            Applicant* temp = list[left];
+            list[left] = list[right];
+            list[right] = temp;
+            // Advance even when IDs are equal.
+            left++;
+            right--;
+        }
+    }
+
+    quickSortByID(list, low, right);
+    quickSortByID(list, left, high);
+}
