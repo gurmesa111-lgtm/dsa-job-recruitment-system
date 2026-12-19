@@ -5,6 +5,23 @@
 #include <sstream>
 #include <iostream>
 
+void reset(Applicant data[], Applicant* p[], const int scores[], SortMetrics& m) {
+    m = {};
+    for (int i = 0; i < 10; ++i) {
+        data[i].applicantID = 10 - i;
+        data[i].qualificationScore = scores[i];
+        p[i] = &data[i];
+    }
+}
+
+void checkOrder(Applicant* p[], const int expected[], bool ascending) {
+    for (int i = 0; i < 10; ++i) {
+        int index = i;
+        if (ascending) index = 9 - i;
+        assert(p[i]->qualificationScore == expected[index]);
+    }
+}
+
 int main() {
     SortMetrics m;
     assert(!m.comparisons && !m.swaps);
@@ -21,4 +38,37 @@ int main() {
     candidate.skillCount = 1;
     std::strcpy(candidate.skills[0], "SQL");
     assert(engine.computeQualificationScore(candidate, &job) == 95);
+    Applicant data[10]{};
+    int scores[] = {4,1,9,2,9,5,8,3,7,6};
+    int expected[] = {9,9,8,7,6,5,4,3,2,1};
+    Applicant* p[10];
+
+    reset(data, p, scores, m);
+    simpleSortByScore(p, 10, m);
+    assert(m.comparisons > 0);
+    checkOrder(p, expected, false);
+    simpleSortByScore(nullptr, 0, m);
+    simpleSortByScore(p, -1, m);
+    simpleSortByScore(p, 1, m);
+
+    reset(data, p, scores, m);
+    bubbleSortByScore(p, 10, m);
+    assert(m.comparisons > 0);
+    checkOrder(p, expected, false);
+    bubbleSortByScore(nullptr, 0, m);
+    bubbleSortByScore(p, -1, m);
+    bubbleSortByScore(p, 1, m);
+
+    reset(data, p, scores, m);
+    selectionSortByScore(p, 10, m);
+    assert(m.comparisons > 0);
+    checkOrder(p, expected, false);
+    selectionSortByScore(nullptr, 0, m);
+    selectionSortByScore(p, -1, m);
+    selectionSortByScore(p, 1, m);
+    assert(m.swaps <= 9);
+    reset(data, p, scores, m);
+    for (int i = 0; i < 10; ++i) data[i].qualificationScore = i;
+    selectionSortByScore(p, 10, m);
+    assert(m.swaps <= 9);
 }
