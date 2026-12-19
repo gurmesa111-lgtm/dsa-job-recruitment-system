@@ -115,4 +115,19 @@ int main() {
     missing[2] = &data[0];
     quickSortByScore(missing, 0, 2, m);
     assert(missing[0] == &data[0]);
+
+    // Commit 6: descending scores and stable ties across the two halves.
+    reset(data, p, scores, m);
+    mergeSortStable(p, 0, 9, m);
+    checkOrder(p, expected, false);
+    assert(m.comparisons > 0 && m.swaps == 0);
+
+    Applicant* tied[] = {&data[4], nullptr, &data[2]};
+    mergeSortStable(tied, 0, 2, m);
+    assert(tied[0] == &data[4]);
+    assert(tied[1] == &data[2]);
+    assert(tied[2] == nullptr);
+    mergeSortStable(nullptr, 0, 1, m);
+    mergeSortStable(p, 0, -1, m);
+    mergeSortStable(p, 0, 0, m);
 }

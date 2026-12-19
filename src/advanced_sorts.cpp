@@ -83,3 +83,61 @@ void quickSortByScore(Applicant* list[], int low, int high, SortMetrics& metrics
     quickSortByScore(list, low, right, metrics);
     quickSortByScore(list, left, high, metrics);
 }
+
+// Sort both halves, then merge them into the shared temporary array.
+static void sortHalves(Applicant* list[], int left, int right,
+                       Applicant* temp[], SortMetrics& metrics)
+{
+    if (left >= right) {
+        return;
+    }
+
+    int middle = left + (right - left) / 2;
+    sortHalves(list, left, middle, temp, metrics);
+    sortHalves(list, middle + 1, right, temp, metrics);
+
+    int i = left;
+    int j = middle + 1;
+    int k = 0;
+
+    while (i <= middle && j <= right) {
+        // Take the right applicant only if strictly higher. Left wins ties.
+        if (hasHigherScore(list[j], list[i], metrics)) {
+            temp[k] = list[j];
+            j++;
+        } else {
+            temp[k] = list[i];
+            i++;
+        }
+        k++;
+    }
+
+    // Copy the remaining applicants from either half.
+    while (i <= middle) {
+        temp[k] = list[i];
+        i++;
+        k++;
+    }
+    while (j <= right) {
+        temp[k] = list[j];
+        j++;
+        k++;
+    }
+
+    for (int index = 0; index < k; index++) {
+        list[left + index] = temp[index];
+    }
+}
+
+void mergeSortStable(Applicant* list[], int left, int right, SortMetrics& metrics)
+{
+    if (list == nullptr || left < 0 || left >= right) {
+        return;
+    }
+
+    // Allocate one array of pointers for the entire sort.
+    int size = right - left + 1;
+    Applicant** temp = new Applicant*[size];
+    sortHalves(list, left, right, temp, metrics);
+    delete[] temp;
+}
