@@ -4,6 +4,18 @@
 #include <cstring>
 #include <sstream>
 #include <iostream>
+std::string output(RankingEngine& engine, Applicant* p[], int k) {
+    std::ostringstream out;
+    std::streambuf* old = std::cout.rdbuf(out.rdbuf());
+    try {
+        engine.displayTopKApplicants(p, 10, k);
+    } catch (...) {
+        std::cout.rdbuf(old);
+        throw;
+    }
+    std::cout.rdbuf(old);
+    return out.str();
+}
 
 void reset(Applicant data[], Applicant* p[], const int scores[], SortMetrics& m) {
     m = {};
@@ -152,4 +164,18 @@ int main() {
     assert(mixed[0] == nullptr && mixed[1] == &data[0] && mixed[2] == &data[2]);
     heapSortMin(mixed, 3, m);
     assert(mixed[0] == &data[2] && mixed[1] == &data[0] && mixed[2] == nullptr);
+    reset(data, p, scores, m);
+    std::string result = output(engine, p, 3);
+    assert(result == "8 9\n6 9\n4 8\n" || result == "6 9\n8 9\n4 8\n");
+    assert(output(engine, p, 0).empty());
+    std::istringstream all(output(engine, p, 12));
+    int id, score;
+    for (int value : expected) assert((all >> id >> score) && score == value);
+    assert(!(all >> id));
+    assert(p[0] == &data[0]);
+    for (int choice = 1; choice <= 10; ++choice) {
+        Applicant* group[] = {nullptr, &data[0], &candidate};
+        engine.rankForVacancy(group,3,job,choice,m);
+        assert(group[0] == &candidate && candidate.qualificationScore == 95 && !group[2]);
+    }
 }

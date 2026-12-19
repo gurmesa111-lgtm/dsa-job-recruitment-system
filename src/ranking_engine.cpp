@@ -1,3 +1,4 @@
+#include "advanced_sorts.h"
 #include "ranking_engine.h"
 #include <cmath>
 #include <cstring>
@@ -33,4 +34,46 @@ double RankingEngine::computeQualificationScore(const Applicant& applicant, cons
     int years = applicant.yearsExperience;
     if (years > 10) years = 10;
     return applicant.gpa / 4 * 40 + years * 3 + bonus(applicant.educationLevel) + fraction * 30;
+}
+
+// O(n*S^2 + sorting time), O(n) scratch scores. Validate before writing.
+void RankingEngine::rankForVacancy(Applicant* applicants[], int n, const JobVacancy& vacancy,
+                                   int choice, SortMetrics& metrics) {
+    if (applicants == nullptr || n <= 0) return;
+    if (choice < 1 || choice > 10) throw std::invalid_argument("Unknown sort");
+    double* scores = new double[n];
+    try {
+        for (int i = 0; i < n; ++i) {
+            if (applicants[i] != nullptr) scores[i] = computeQualificationScore(*applicants[i], &vacancy);
+        }
+    } catch (...) {
+        delete[] scores;
+        throw;
+    }
+    // Update records only after every score has been validated.
+    for (int i = 0; i < n; ++i) {
+        if (applicants[i] != nullptr) applicants[i]->qualificationScore = scores[i];
+    }
+    delete[] scores;
+    metrics = {};
+    switch (choice) {
+        case 1: simpleSortByScore(applicants,n,metrics); break;
+        case 2: bubbleSortByScore(applicants,n,metrics); break;
+        case 3: selectionSortByScore(applicants,n,metrics); break;
+        case 4: insertionSortByScore(applicants,n,metrics); break;
+        case 5: binaryInsertionSortByScore(applicants,n,metrics); break;
+        case 6: shellSortByScore(applicants,n,metrics); break;
+        case 7: quickSortByScore(applicants,0,n-1,metrics); break;
+        case 8:
+            heapSortMax(applicants,n,metrics);
+            for (int i = 0; i < n/2; ++i) {
+                Applicant* temp = applicants[i];
+                applicants[i] = applicants[n-1-i];
+                applicants[n-1-i] = temp;
+                ++metrics.swaps;
+            }
+            break;
+        case 9: heapSortMin(applicants,n,metrics); break;
+        case 10: mergeSortStable(applicants,0,n-1,metrics); break;
+    }
 }

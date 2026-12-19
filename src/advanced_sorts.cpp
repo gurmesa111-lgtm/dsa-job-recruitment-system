@@ -1,3 +1,5 @@
+#include "ranking_engine.h"
+#include <iostream>
 #include "advanced_sorts.h"
 
 // Missing applicants come last. Count each comparison once.
@@ -234,4 +236,33 @@ void heapSortMin(Applicant* list[], int n, SortMetrics& metrics)
         exchangePointers(list, 0, end, metrics);
         heapifyMin(list, end, 0, metrics);
     }
+}
+void RankingEngine::displayTopKApplicants(Applicant* applicants[], int n, int k) {
+    if (applicants == nullptr || n <= 0 || k <= 0) return;
+    // Copy pointers so removing winners does not change the caller's array.
+    Applicant** heap = new Applicant*[n];
+    int size = 0;
+    for (int i = 0; i < n; ++i) {
+        if (applicants[i] != nullptr) {
+            heap[size] = applicants[i];
+            ++size;
+        }
+    }
+    SortMetrics metrics;
+    buildHeapMax(heap, size, metrics);
+    try {
+        while (size > 0 && k > 0) {
+            Applicant* best = heap[0];
+            std::cout << best->applicantID << " " << best->qualificationScore << '\n';
+            --size;
+            heap[0] = heap[size];
+            heapifyMax(heap, size, 0, metrics);
+            --k;
+        }
+    } catch (...) {
+        // Release the array even if printing fails.
+        delete[] heap;
+        throw;
+    }
+    delete[] heap;
 }
