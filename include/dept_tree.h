@@ -1,3 +1,4 @@
+
 #pragma once
 
 struct DeptTreeNode {
@@ -15,20 +16,37 @@ private:
     DeptTreeNode* root;
 
     DeptTreeNode* findDept(
-        DeptTreeNode* node, const char* name) const;
+        DeptTreeNode* node,
+        const char* name
+    ) const;
 
-    void printTree(DeptTreeNode* node, int depth) const;
+    void printTree(
+        DeptTreeNode* node,
+        int depth
+    ) const;
+
     void destroyTree(DeptTreeNode* node);
 
 public:
-    DepartmentTree(const char* companyName = "TechCorp");
+    explicit DepartmentTree(
+        const char* companyName = "TechCorp"
+    );
+
     ~DepartmentTree();
 
+    // Prevent unsafe shallow copying.
+    DepartmentTree(const DepartmentTree&) = delete;
+    DepartmentTree& operator=(const DepartmentTree&) = delete;
+
     bool addDepartment(
-        const char* parentDept, const char* newDept);
+        const char* parentDept,
+        const char* newDept
+    );
 
     bool attachVacancyToDept(
-        const char* deptName, int vacancyID);
+        const char* deptName,
+        int vacancyID
+    );
 
     void displayHierarchy() const;
 };
