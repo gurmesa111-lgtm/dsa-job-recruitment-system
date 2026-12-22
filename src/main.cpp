@@ -145,9 +145,9 @@ static void seedSampleData(ApplicantRegistry& reg, VacancyManager& vm,
 static void handleApplicantMenu(ApplicantRegistry& reg, VacancyManager& vm, MatchingGraph& graph) {
     int ch = -1;
     do {
-        cout << "\n--- [Section 1] Applicant Registry (M1) ---\n"
+        cout << "\n--- Applicant Registry ---\n"
              << "1. Register new applicant\n2. Display all (forward)\n3. Display all (backward)\n"
-             << "4. Find applicant by ID (O(1) Hash) & stats\n5. Delete applicant by ID\n0. Back\nChoice: ";
+             << "4. Find applicant by ID & show hash stats\n5. Delete applicant by ID\n0. Back\nChoice: ";
         if (!(cin >> ch)) { clearInput(); continue; }
         if (ch == 1) {
             int id, exp; double gpa; char name[60], email[60], edu[30], skill[30];
@@ -184,7 +184,7 @@ static void handleVacancyMenu(ApplicantRegistry& reg, VacancyManager& vm,
                               DepartmentTree& dept, VacancyBST& bst, MatchingGraph& graph) {
     int ch = -1;
     do {
-        cout << "\n--- [Section 2] Vacancy Manager & Trees (M2) ---\n"
+        cout << "\n--- Job Vacancies & Department Trees ---\n"
              << "1. Add new vacancy\n2. Display all vacancies\n3. Display department tree hierarchy\n"
              << "4. BST Inorder & Level-Order traversals\n5. Search or Delete vacancy in BST\n0. Back\nChoice: ";
         if (!(cin >> ch)) { clearInput(); continue; }
@@ -224,7 +224,7 @@ static void handleApplicationMenu(ApplicantRegistry& reg, VacancyManager& vm, Ra
                                   CircularRecruiterRing& ring, StatusManager& sm, int& nextAppID) {
     int ch = -1;
     do {
-        cout << "\n--- [Section 3] Applications, Queues & Recruiter Ring (M3) ---\n"
+        cout << "\n--- Applications, Queues & Recruiter Assignment ---\n"
              << "1. Submit job application (auto-assigns recruiter)\n"
              << "2. Process next priority candidate into Interview Queue\n"
              << "3. Demo Priority Queue Demerge & Merge\n"
@@ -279,7 +279,7 @@ static void handleSearchAndGraphMenu(ApplicantRegistry& reg, VacancyManager& vm,
                                      SearchEngine& se, MatchingGraph& graph) {
     int ch = -1;
     do {
-        cout << "\n--- [Section 4] Search Engine & Skill Matching Graph (M4) ---\n"
+        cout << "\n--- Search Engine & Skill Matching Graph ---\n"
              << "1. Search applicants by skill (Linear)\n"
              << "2. Search vacancies by department (Linear)\n"
              << "3. Compare Linear vs Binary vs Interpolation Search by ID\n"
@@ -330,7 +330,7 @@ static void handleSearchAndGraphMenu(ApplicantRegistry& reg, VacancyManager& vm,
 
 static void handleRankingMenu(ApplicantRegistry& reg, VacancyManager& vm, RankingEngine& ranker) {
     int vacId = 0, algo = 7, k = 3;
-    cout << "\n--- [Section 5] Qualification Ranking (M5) ---\n"
+    cout << "\n--- Qualification Ranking ---\n"
          << "Vacancy ID (e.g. 2002): ";
     if (!(cin >> vacId)) { clearInput(); return; }
     JobVacancy* vac = vm.findVacancy(vacId);
@@ -357,7 +357,7 @@ static void handleRankingMenu(ApplicantRegistry& reg, VacancyManager& vm, Rankin
 static void handleStatusMenu(StatusManager& sm, ExpressionEvaluator& eval) {
     int ch = -1;
     do {
-        cout << "\n--- [Section 6] Status Manager, Undo/Redo & Formula (M6) ---\n"
+        cout << "\n--- Application Statuses, Undo/Redo & Formula Evaluator ---\n"
              << "1. Update application status\n2. Undo last status change\n3. Redo last status change\n"
              << "4. View applications by status\n5. View audit trail (newest first)\n"
              << "6. Evaluate custom scoring formula\n0. Back\nChoice: ";
@@ -457,13 +457,13 @@ int main() {
         cout << "\n=============================================\n"
              << " Job Recruitment & Applicant Management System\n"
              << "=============================================\n"
-             << "1. Register & Manage Applicants        (Member 1)\n"
-             << "2. Add & Manage Job Vacancies & Trees  (Member 2)\n"
-             << "3. Submit Applications & Queues        (Member 3)\n"
-             << "4. Search & Matching Graph             (Member 4)\n"
-             << "5. Rank Applicants by Qualifications   (Member 5)\n"
-             << "6. Manage Application Statuses         (Member 6)\n"
-             << "7. Run Search & Sort Benchmark Table   (All)\n"
+             << "1. Register & Manage Applicants\n"
+             << "2. Add & Manage Job Vacancies\n"
+             << "3. Submit Job Applications & Interviews\n"
+             << "4. Search Applicants & Match Skills\n"
+             << "5. Rank Applicants by Qualifications\n"
+             << "6. Manage Application Statuses\n"
+             << "7. Algorithm Performance Benchmarks\n"
              << "0. Exit\nChoice: ";
         if (!(cin >> choice)) { clearInput(); continue; }
 
