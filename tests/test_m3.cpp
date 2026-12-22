@@ -1,6 +1,7 @@
 #include <cassert>
 #include <iostream>
 #include "application_queue.h"
+#include "priority_scheduler.h"
 
 using namespace std;
 
@@ -144,10 +145,51 @@ static void testInterviewWaitingQueue() {
     cout << "[PASS] InterviewWaitingQueue\n";
 }
 
+static void testInterviewPriorityQueue() {
+    InterviewPriorityQueue pq;
+    Application out{};
+
+    assert(pq.isEmpty());
+    assert(pq.getSize() == 0);
+    assert(!pq.dequeueHighestPriority(out));
+    assert(!pq.peek(out));
+
+    // Insert mixed tiers, scores, and exact ties to verify all priority rules.
+    assert(pq.enqueue(makeApp(101, 1, 2001, 3, 95.0))); // Tier 3, 95
+    assert(pq.enqueue(makeApp(102, 2, 2001, 1, 80.0))); // Tier 1, 80 (first tie)
+    assert(pq.enqueue(makeApp(103, 3, 2001, 2, 88.0))); // Tier 2, 88
+    assert(pq.enqueue(makeApp(104, 4, 2001, 1, 92.0))); // Tier 1, 92
+    assert(pq.enqueue(makeApp(105, 5, 2001, 1, 80.0))); // Tier 1, 80 (second tie -> after 102)
+    assert(pq.enqueue(makeApp(106, 6, 2001, 2, 91.5))); // Tier 2, 91.5
+    assert(pq.enqueue(makeApp(107, 7, 2001, 3, 95.0))); // Tier 3, 95 (second tie -> after 101)
+    assert(pq.enqueue(makeApp(108, 8, 2001, 2, 88.0))); // Tier 2, 88 (second tie -> after 103)
+
+    assert(pq.getSize() == 8);
+    assert(pq.peek(out) && out.applicationID == 104);
+
+    int expectedOrder[] = {104, 102, 105, 106, 103, 108, 101, 107};
+    for (int i = 0; i < 8; i++) {
+        assert(pq.dequeueHighestPriority(out));
+        assert(out.applicationID == expectedOrder[i]);
+    }
+    assert(pq.isEmpty());
+    assert(!pq.dequeueHighestPriority(out));
+
+    // Confirm tail pointer stays valid when re-inserting after empty.
+    assert(pq.enqueue(makeApp(201, 1, 2001, 2, 70.0)));
+    assert(pq.enqueue(makeApp(202, 2, 2001, 2, 60.0)));
+    assert(pq.dequeueHighestPriority(out) && out.applicationID == 201);
+    assert(pq.dequeueHighestPriority(out) && out.applicationID == 202);
+    assert(pq.isEmpty());
+
+    cout << "[PASS] InterviewPriorityQueue\n";
+}
+
 int main() {
     testCircularIntakeQueue();
     testUrgentReviewDeque();
     testInterviewWaitingQueue();
-    cout << "\nAll Step 1-2 tests PASSED!\n";
+    testInterviewPriorityQueue();
+    cout << "\nAll Step 1-3 tests PASSED!\n";
     return 0;
 }
