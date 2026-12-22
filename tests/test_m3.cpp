@@ -185,11 +185,70 @@ static void testInterviewPriorityQueue() {
     cout << "[PASS] InterviewPriorityQueue\n";
 }
 
+static void testDemergeAndMerge() {
+    InterviewPriorityQueue mixed;
+    InterviewPriorityQueue urgentQ;
+    InterviewPriorityQueue standardQ;
+    Application out{};
+
+    mixed.enqueue(makeApp(301, 1, 2001, 2, 85.0));
+    mixed.enqueue(makeApp(302, 2, 2001, 1, 78.0));
+    mixed.enqueue(makeApp(303, 3, 2001, 3, 99.0));
+    mixed.enqueue(makeApp(304, 4, 2001, 1, 95.0));
+    mixed.enqueue(makeApp(305, 5, 2001, 1, 78.0)); // tie with 302
+    mixed.enqueue(makeApp(306, 6, 2001, 2, 90.0));
+
+    mixed.demergeByTier(urgentQ, standardQ);
+
+    assert(mixed.isEmpty());
+    assert(urgentQ.getSize() == 3);
+    assert(standardQ.getSize() == 3);
+
+    // Re-merge urgentQ (highQ) first, then standardQ (lowQ).
+    InterviewPriorityQueue merged;
+    merged.mergeQueues(urgentQ, standardQ);
+
+    assert(urgentQ.isEmpty());
+    assert(standardQ.isEmpty());
+    assert(merged.getSize() == 6);
+
+    int expectedMerged[] = {304, 302, 305, 306, 301, 303};
+    for (int i = 0; i < 6; i++) {
+        assert(merged.dequeueHighestPriority(out));
+        assert(out.applicationID == expectedMerged[i]);
+    }
+    assert(merged.isEmpty());
+
+    // Explicitly verify highQ-first behavior even when lowQ holds a Tier 1 item.
+    InterviewPriorityQueue highQ;
+    InterviewPriorityQueue lowQ;
+    highQ.enqueue(makeApp(401, 1, 2002, 2, 70.0));
+    highQ.enqueue(makeApp(402, 2, 2002, 3, 60.0));
+    lowQ.enqueue(makeApp(403, 3, 2002, 1, 99.0));
+    lowQ.enqueue(makeApp(404, 4, 2002, 2, 85.0));
+
+    InterviewPriorityQueue highFirstMerged;
+    highFirstMerged.mergeQueues(highQ, lowQ);
+    assert(highQ.isEmpty());
+    assert(lowQ.isEmpty());
+    assert(highFirstMerged.getSize() == 4);
+
+    int expectedHighFirst[] = {401, 402, 403, 404};
+    for (int i = 0; i < 4; i++) {
+        assert(highFirstMerged.dequeueHighestPriority(out));
+        assert(out.applicationID == expectedHighFirst[i]);
+    }
+    assert(highFirstMerged.isEmpty());
+
+    cout << "[PASS] DemergeAndMerge\n";
+}
+
 int main() {
     testCircularIntakeQueue();
     testUrgentReviewDeque();
     testInterviewWaitingQueue();
     testInterviewPriorityQueue();
-    cout << "\nAll Step 1-3 tests PASSED!\n";
+    testDemergeAndMerge();
+    cout << "\nAll Step 1-4 tests PASSED!\n";
     return 0;
 }

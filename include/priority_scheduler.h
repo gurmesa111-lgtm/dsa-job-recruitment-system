@@ -34,5 +34,8 @@ public:
     bool dequeueHighestPriority(Application& outApp);
     bool peek(Application& outApp) const;
 
+    void demergeByTier(InterviewPriorityQueue& urgentQ, InterviewPriorityQueue& standardQ);
+    void mergeQueues(InterviewPriorityQueue& highQ, InterviewPriorityQueue& lowQ);
+
     void display() const;
 };

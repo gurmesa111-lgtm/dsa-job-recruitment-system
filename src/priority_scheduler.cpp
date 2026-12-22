@@ -106,6 +106,42 @@ bool InterviewPriorityQueue::peek(Application& outApp) const {
     return true;
 }
 
+void InterviewPriorityQueue::demergeByTier(InterviewPriorityQueue& urgentQ,
+                                           InterviewPriorityQueue& standardQ) {
+    if (this == &urgentQ || this == &standardQ || &urgentQ == &standardQ) {
+        return;
+    }
+
+    Application currentApp{};
+    while (dequeueHighestPriority(currentApp)) {
+        if (currentApp.priorityTier == 1) {
+            urgentQ.enqueue(currentApp);
+        } else {
+            standardQ.enqueue(currentApp);
+        }
+    }
+}
+
+void InterviewPriorityQueue::mergeQueues(InterviewPriorityQueue& highQ,
+                                         InterviewPriorityQueue& lowQ) {
+    if (this == &highQ || this == &lowQ) {
+        return;
+    }
+
+    // Append in queue order so all highQ entries stay ahead of lowQ entries
+    // while keeping each source queue's internal priority order intact.
+    Application currentApp{};
+    while (highQ.dequeueHighestPriority(currentApp)) {
+        appendTail(currentApp);
+    }
+
+    if (&lowQ != &highQ) {
+        while (lowQ.dequeueHighestPriority(currentApp)) {
+            appendTail(currentApp);
+        }
+    }
+}
+
 void InterviewPriorityQueue::display() const {
     if (isEmpty()) {
         cout << "Interview priority queue is empty!" << endl;
