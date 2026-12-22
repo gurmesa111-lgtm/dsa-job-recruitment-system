@@ -1,6 +1,10 @@
 #include <cassert>
+#include <cstring>
 #include <iostream>
+#include <sstream>
+#include <string>
 #include "application_queue.h"
+#include "circular_recruiter.h"
 #include "priority_scheduler.h"
 
 using namespace std;
@@ -243,12 +247,107 @@ static void testDemergeAndMerge() {
     cout << "[PASS] DemergeAndMerge\n";
 }
 
+static Recruiter makeRecruiter(int id, const char* name, const char* dept) {
+    Recruiter r{};
+    r.recruiterID = id;
+    std::strncpy(r.name, name, sizeof(r.name) - 1);
+    std::strncpy(r.specialtyDept, dept, sizeof(r.specialtyDept) - 1);
+    r.assignedCount = 0;
+    return r;
+}
+
+static string captureDisplayForward(const CircularRecruiterRing& ring) {
+    ostringstream buffer;
+    streambuf* oldBuf = cout.rdbuf(buffer.rdbuf());
+    ring.displayForward();
+    cout.rdbuf(oldBuf);
+    return buffer.str();
+}
+
+static string captureDisplayBackward(const CircularRecruiterRing& ring) {
+    ostringstream buffer;
+    streambuf* oldBuf = cout.rdbuf(buffer.rdbuf());
+    ring.displayBackward();
+    cout.rdbuf(oldBuf);
+    return buffer.str();
+}
+
+static void testCircularRecruiterRing() {
+    CircularRecruiterRing ring;
+
+    assert(ring.isEmpty());
+    assert(ring.getSize() == 0);
+    assert(ring.assignNextRecruiter() == nullptr);
+    assert(!ring.deleteRecruiter(999));
+
+    assert(ring.insertEnd(makeRecruiter(1, "R1", "Engineering")));
+    assert(ring.insertEnd(makeRecruiter(2, "R2", "Data")));
+    assert(ring.insertEnd(makeRecruiter(3, "R3", "Product")));
+    assert(!ring.insertEnd(makeRecruiter(2, "Duplicate", "Data")));
+    assert(ring.getSize() == 3);
+
+    // Verify forward (1 -> 2 -> 3) and backward (3 -> 2 -> 1) traversal.
+    string fwd = captureDisplayForward(ring);
+    size_t f1 = fwd.find("ID: 1");
+    size_t f2 = fwd.find("ID: 2");
+    size_t f3 = fwd.find("ID: 3");
+    assert(f1 != string::npos && f2 != string::npos && f3 != string::npos);
+    assert(f1 < f2 && f2 < f3);
+
+    string bwd = captureDisplayBackward(ring);
+    size_t b3 = bwd.find("ID: 3");
+    size_t b2 = bwd.find("ID: 2");
+    size_t b1 = bwd.find("ID: 1");
+    assert(b3 != string::npos && b2 != string::npos && b1 != string::npos);
+    assert(b3 < b2 && b2 < b1);
+
+    // Assign 6 times: expect R1, R2, R3, R1, R2, R3.
+    int expectedSeq[] = {1, 2, 3, 1, 2, 3};
+    for (int i = 0; i < 6; i++) {
+        Recruiter* assigned = ring.assignNextRecruiter();
+        assert(assigned != nullptr);
+        assert(assigned->recruiterID == expectedSeq[i]);
+        assert(assigned->assignedCount == (i / 3) + 1);
+    }
+
+    // Cursor is now at R1. Delete head (R1) to verify cursor advances to R2.
+    assert(ring.deleteRecruiter(1));
+    assert(ring.getSize() == 2);
+    Recruiter* next = ring.assignNextRecruiter();
+    assert(next != nullptr && next->recruiterID == 2 && next->assignedCount == 3);
+
+    // Re-insert R4 at tail, then delete middle (R3).
+    assert(ring.insertEnd(makeRecruiter(4, "R4", "HR")));
+    assert(ring.getSize() == 3);
+    // Cursor is currently at R3; deleting it must advance cursor to R4.
+    assert(ring.deleteRecruiter(3));
+    assert(ring.getSize() == 2);
+    next = ring.assignNextRecruiter();
+    assert(next != nullptr && next->recruiterID == 4 && next->assignedCount == 1);
+
+    // Delete tail (R4) and verify remaining single node (R2).
+    assert(ring.deleteRecruiter(4));
+    assert(ring.getSize() == 1);
+    assert(!ring.deleteRecruiter(4));
+    next = ring.assignNextRecruiter();
+    assert(next != nullptr && next->recruiterID == 2);
+
+    // Delete only remaining node (R2).
+    assert(ring.deleteRecruiter(2));
+    assert(ring.isEmpty());
+    assert(ring.getSize() == 0);
+    assert(ring.assignNextRecruiter() == nullptr);
+
+    cout << "[PASS] CircularRecruiterRing\n";
+}
+
 int main() {
     testCircularIntakeQueue();
     testUrgentReviewDeque();
     testInterviewWaitingQueue();
     testInterviewPriorityQueue();
     testDemergeAndMerge();
-    cout << "\nAll Step 1-4 tests PASSED!\n";
+    testCircularRecruiterRing();
+    cout << "\nAll Member 3 tests PASSED!\n";
     return 0;
 }
