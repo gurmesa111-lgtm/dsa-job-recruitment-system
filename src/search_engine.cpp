@@ -3,7 +3,6 @@
 
 #include <cstring>
 #include <cctype>
-#include <algorithm>
 
 // Helper function: case-insensitive comparison
 bool equalIgnoreCase(const char* a, const char* b) {
