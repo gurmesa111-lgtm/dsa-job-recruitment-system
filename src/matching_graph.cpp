@@ -4,9 +4,6 @@
 #include <iostream>
 #include <cstring>
 #include <cctype>
-#include <queue>
-#include <stack>
-#include <algorithm>
 
 using namespace std;
 
@@ -251,7 +248,7 @@ void MatchingGraph::rebuildFromRegistry(
 
         int skillCount = apps[i]->skillCount;
 
-        skillCount = min(skillCount, MAX_SKILLS);
+        if (skillCount > MAX_SKILLS) skillCount = MAX_SKILLS;
 
         for (int j = 0; j < skillCount; j++) {
 
@@ -296,7 +293,7 @@ void MatchingGraph::rebuildFromRegistry(
 
         int skillCount = vacs[i]->reqSkillCount;
 
-        skillCount = min(skillCount, MAX_SKILLS);
+        if (skillCount > MAX_SKILLS) skillCount = MAX_SKILLS;
 
         for (int j = 0; j < skillCount; j++) {
 
@@ -350,23 +347,22 @@ void MatchingGraph::bfsRecommendVacanciesForApplicant(
         distance[i] = -1;
     }
 
-    queue<int> q;
+    int q[MAX_VERTICES];
+    int qFront = 0, qRear = 0;
 
     visited[start] = true;
     distance[start] = 0;
 
-    q.push(start);
+    q[qRear++] = start;
 
     cout << "\nBFS Vacancy Recommendations\n";
     cout << "Applicant: "
          << vertices[start].label << endl;
 
 
-    while (!q.empty()) {
+    while (qFront < qRear) {
 
-        int u = q.front();
-
-        q.pop();
+        int u = q[qFront++];
 
         AdjListNode* current = adjList[u];
 
@@ -380,7 +376,7 @@ void MatchingGraph::bfsRecommendVacanciesForApplicant(
 
                 distance[v] = distance[u] + 1;
 
-                q.push(v);
+                if (qRear < MAX_VERTICES) q[qRear++] = v;
             }
 
             if (distance[u] == 1 &&
@@ -446,19 +442,18 @@ void MatchingGraph::dfsFindSkillPath(
         parent[i] = -1;
     }
 
-    stack<int> st;
+    int st[MAX_VERTICES];
+    int top = -1;
 
     visited[start] = true;
 
-    st.push(start);
+    st[++top] = start;
 
     bool found = false;
 
-    while (!st.empty()) {
+    while (top >= 0) {
 
-        int u = st.top();
-
-        st.pop();
+        int u = st[top--];
 
         if (u == target) {
 
@@ -479,7 +474,7 @@ void MatchingGraph::dfsFindSkillPath(
 
                 parent[v] = u;
 
-                st.push(v);
+                if (top + 1 < MAX_VERTICES) st[++top] = v;
             }
 
             current = current->next;
